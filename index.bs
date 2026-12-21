@@ -2,7 +2,6 @@
 Group: WHATWG
 H1: WebSockets
 Shortname: websockets
-Text Macro: TWITTER whatsockets
 Text Macro: LATESTRD 2023-09
 Abstract: This specification provides APIs to enable web applications to maintain bidirectional
 Abstract: communications with server-side processes.
