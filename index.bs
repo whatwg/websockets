@@ -174,8 +174,8 @@ To <dfn id=concept-websocket-establish>establish a WebSocket connection</dfn>, g
  1. If |response| is a [=network error=] or its <a for=response>status</a> is not 101, [=fail the
   WebSocket connection=].
  1. If |protocols| is not the empty list and [=extracting header list values=] given
-   \``Sec-WebSocket-Protocol`\` and |response|'s <a for=request>header list</a>
-   results in null, failure, or the empty byte sequence, then [=fail the WebSocket connection=].
+   \``Sec-WebSocket-Protocol`\` and |response|'s <a for=response>header list</a>
+   results in null, failure, or the empty list, then [=fail the WebSocket connection=].
 
   <p class=note>This is different from the check on this header defined by The WebSocket Protocol.
   That only covers a subprotocol not requested by the client. This covers a subprotocol requested
@@ -267,9 +267,9 @@ It can have the following values:
 
     |protocols| is either a string or an array of strings. If it is a string, it is equivalent to
     an array consisting of just that string; if it is omitted, it is equivalent to the empty array.
-    Each string in the array is a subprotocol name. The connection will only be established if the
-    server reports that it has selected one of these subprotocols. The subprotocol names have to
-    match the requirements for elements that comprise the value of \`<a
+    Each string in the array is a subprotocol name. If the array is not empty, the connection will
+    only be established if the server reports that it has selected one of these subprotocols. The
+    subprotocol names have to match the requirements for elements that comprise the value of \`<a
     http-header>`Sec-WebSocket-Protocol`</a>\` fields as defined by The WebSocket protocol.
     [[!WSP]]
 
