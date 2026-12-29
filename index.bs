@@ -88,7 +88,7 @@ through a custom server.</p>
 
  The way this works is by replacing The WebSocket Protocol's "establish a WebSocket connection"
  algorithm with a new one that integrates with <cite>Fetch</cite>. "Establish a WebSocket
- connection" consists of three algorithms: setting up a connection, creating and transmiting a
+ connection" consists of three algorithms: setting up a connection, creating and transmitting a
  handshake request, and validating the handshake response. That layering is different from
  <cite>Fetch</cite>, which first creates a handshake, then sets up a connection and transmits the
  handshake, and finally validates the response. Keep that in mind while reading these alterations.
