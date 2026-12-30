@@ -109,15 +109,18 @@ To <dfn export id=concept-websocket-connection-obtain>obtain a WebSocket connect
 1. If |url|'s <a for=url>query</a> is non-empty, append U+003F (?), followed by |url|'s
    <a for=url>query</a>, to |resource name|.
 1. Let |secure| be false, if |url|'s [=url/scheme=] is "`http`"; otherwise true.
+1. If the user agent chooses to use Extended CONNECT on an HTTP/2 or HTTP/3 [=connection=]
+ eligible for |url| on which the peer has enabled Extended CONNECT using
+ <code>SETTINGS_ENABLE_CONNECT_PROTOCOL</code>, then return a WebSocket connection backed by
+ a dedicated stream on that [=connection=]. [[!RFC8441]] [[!RFC9220]]
 1. Follow the requirements stated in step 2 to 5, inclusive, of the first set of steps in <a
  href=https://datatracker.ietf.org/doc/html/rfc6455#section-4.1>section 4.1</a> of The WebSocket
  Protocol to establish a <a lt="obtain a WebSocket connection">WebSocket connection</a>, passing
  |host|, |port|, |resource name| and |secure|. [[!WSP]]
 1. If that established a connection, return it, and return failure otherwise.
 
-<p class=note>Although structured a little differently, carrying different properties, and
-therefore not shareable, a WebSocket connection is very close to identical to an "ordinary"
-[=connection=].
+<p class=note>With Extended CONNECT the stream is dedicated to the WebSocket, but the underlying
+[=connection=] can be shared.
 
 </div>
 
@@ -171,8 +174,13 @@ To <dfn id=concept-websocket-establish>establish a WebSocket connection</dfn>, g
  |request|'s <a for=request>header list</a>.
 1. <a lt=fetch for=/>Fetch</a> |request| with <a for=fetch><i>useParallelQueue</i></a> set to true,
  and <a for=fetch><i>processResponse</i></a> given |response| being these steps:
- 1. If |response| is a [=network error=] or its <a for=response>status</a> is not 101, [=fail the
-  WebSocket connection=].
+ 1. If |response| is a [=network error=], then [=fail the WebSocket connection=] and return.
+ 1. Let |extended| be true if |response| is the response to a [=WebSocket Extended CONNECT
+  request=]; otherwise false.
+ 1. If |extended| is true and |response|'s [=response/status=] is not an [=ok status=], then
+  [=fail the WebSocket connection=] and return. [[!RFC9110]]
+ 1. If |extended| is false and |response|'s [=response/status=] is not 101, then
+  [=fail the WebSocket connection=] and return.
  1. If |protocols| is not the empty list and [=extracting header list values=] given
    \``Sec-WebSocket-Protocol`\` and |response|'s <a for=request>header list</a>
    results in null, failure, or the empty byte sequence, then [=fail the WebSocket connection=].
@@ -181,12 +189,23 @@ To <dfn id=concept-websocket-establish>establish a WebSocket connection</dfn>, g
   That only covers a subprotocol not requested by the client. This covers a subprotocol requested
   by the client, but not acknowledged by the server.
 
- 1. Follow the requirements stated step 2 to step 6, inclusive, of the last set of steps in
+ 1. Let |firstStep| be 5 if |extended| is true; otherwise 2.
+ 1. Follow steps |firstStep| to 6, inclusive, of the last set of steps in
   <a href=https://datatracker.ietf.org/doc/html/rfc6455#section-4.1>section 4.1</a> of The WebSocket
   Protocol to validate |response|. This either results in [=fail the WebSocket connection=]
   or [=the WebSocket connection is established=].
 
 </div>
+
+When transmitting the opening handshake over a stream selected for Extended CONNECT, the user
+agent must send a <dfn>WebSocket Extended CONNECT request</dfn> as defined in
+<a href=https://www.rfc-editor.org/rfc/rfc8441#section-5>section 5</a> of RFC 8441 or
+<a href=https://www.rfc-editor.org/rfc/rfc9220#section-3>section 3</a> of RFC 9220, as applicable.
+[[!RFC8441]] [[!RFC9220]]
+
+<p class=note>This uses the `CONNECT` method with `:protocol` set to `websocket` instead of a
+`GET` with `Upgrade` and `Connection` headers. It omits the `Sec-WebSocket-Key` and
+`Sec-WebSocket-Accept` exchange. Extension and subprotocol checks still apply.
 
 [=Fail the WebSocket connection=] and [=the WebSocket connection is established=] are defined by The
 WebSocket Protocol. [[!WSP]]
