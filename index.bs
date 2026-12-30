@@ -556,6 +556,7 @@ steps:
 
 <div algorithm="handle connection establishment">
 
+ 1. If [=WebSocket/ready state=] is not {{WebSocket/CONNECTING}} (0), then return.
  1. Change the [=WebSocket/ready state=] to {{WebSocket/OPEN}} (1).
  1. Change the {{WebSocket/extensions}} attribute's value to the [=extensions in
     use=], if it is not the null value. [[!WSP]]
@@ -806,7 +807,8 @@ repositories who helped develop the specification, especially Ian Hickson and An
 the respective original authors.
 
 Thanks to
-devsnek<!-- GitHub --> and
+devsnek<!-- GitHub -->,
+Ojus Save and
 平野裕 (Yutaka Hirano)
 for their contributions after the creation of the WebSockets Standard.
 
